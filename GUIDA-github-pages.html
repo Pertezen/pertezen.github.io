@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida — Pubblica su GitHub Pages</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #fafaf8;
+    --bg2: #f3f2ef;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1a1a;
+    --text2: #666;
+    --accent: #2563eb;
+    --green: #16a34a;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .container { max-width: 680px; margin: 0 auto; }
+
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+  .intro { color: var(--text2); font-size: 14px; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text2); margin-bottom: 1rem; margin-top: 2rem; }
+
+  .step {
+    display: flex; gap: 16px; margin-bottom: 1.75rem;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--text); color: #fff;
+    font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  .step-body { flex: 1; }
+  .step-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .step-desc { color: var(--text2); font-size: 14px; line-height: 1.6; }
+
+  .code-block {
+    background: #1a1a1a; color: #e8e8e8;
+    border-radius: var(--radius); padding: 10px 14px;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    margin: 8px 0; overflow-x: auto; white-space: nowrap;
+  }
+
+  .code-block .comment { color: #666; }
+  .code-block .key { color: #60a5fa; }
+
+  .note {
+    background: #fffbeb; border: 1px solid #fcd34d;
+    border-radius: var(--radius); padding: 10px 14px;
+    font-size: 13px; color: #92400e; margin: 10px 0;
+    line-height: 1.5;
+  }
+
+  .tip {
+    background: #f0fdf4; border: 1px solid #86efac;
+    border-radius: var(--radius); padding: 10px 14px;
+    font-size: 13px; color: #166534; margin: 10px 0;
+    line-height: 1.5;
+  }
+
+  .img-placeholder {
+    background: var(--bg2); border: 1px dashed var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+    margin: 10px 0; font-size: 13px; color: var(--text2);
+    text-align: center;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .result-box {
+    background: var(--text); color: #f0f0f0;
+    border-radius: var(--radius); padding: 1.25rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .result-box h3 { font-size: 15px; margin-bottom: 6px; color: #e8c547; }
+  .result-box p { font-size: 13px; color: #aaa; line-height: 1.6; }
+  .result-box .url { font-family: 'DM Mono', monospace; font-size: 13px; color: #60a5fa; margin-top: 8px; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .step-title { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Pubblica su GitHub Pages</h1>
+  <p class="intro">Segui questi passi per avere il simulatore online in 5 minuti, accessibile da qualsiasi dispositivo — PC, tablet, telefono.</p>
+
+  <h2>Prerequisiti</h2>
+
+  <div class="step">
+    <div class="step-num">·</div>
+    <div class="step-body">
+      <div class="step-title">Account GitHub gratuito</div>
+      <div class="step-desc">Se non ce l'hai, registrati su <a href="https://github.com" target="_blank">github.com</a>. Basta email + password, non serve installare nulla.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h2>Procedura</h2>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <div class="step-title">Crea un nuovo repository</div>
+      <div class="step-desc">
+        Vai su <a href="https://github.com/new" target="_blank">github.com/new</a> e compila così:
+      </div>
+      <div class="code-block">
+        <span class="key">Repository name:</span>  risiko-simulator<br>
+        <span class="key">Visibility:</span>        Public  ← obbligatorio per Pages gratis<br>
+        <span class="key">Add README:</span>        ✓ spunta questa casella
+      </div>
+      <div class="note">⚠ Il repository deve essere <strong>Public</strong> per usare GitHub Pages gratuitamente.</div>
+      Clicca <strong>Create repository</strong>.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <div class="step-title">Carica il file index.html</div>
+      <div class="step-desc">
+        Nella pagina del repository appena creato, clicca <strong>Add file → Upload files</strong>.<br><br>
+        Trascina il file <code style="font-family:DM Mono,monospace;font-size:12px;background:var(--bg2);padding:2px 6px;border-radius:4px;">index.html</code> nell'area di upload, poi scorri in basso e clicca <strong>Commit changes</strong>.
+      </div>
+      <div class="tip">✓ Assicurati che il file si chiami esattamente <strong>index.html</strong> (tutto minuscolo).</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <div class="step-title">Attiva GitHub Pages</div>
+      <div class="step-desc">
+        Nel tuo repository, clicca su <strong>Settings</strong> (in alto a destra).<br>
+        Nel menu laterale sinistro seleziona <strong>Pages</strong>.<br><br>
+        Sotto <em>Source</em>, imposta:
+      </div>
+      <div class="code-block">
+        <span class="key">Source:</span>  Deploy from a branch<br>
+        <span class="key">Branch:</span>  main  /  (root)<br>
+      </div>
+      Clicca <strong>Save</strong>.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <div class="step-title">Aspetta 1-2 minuti</div>
+      <div class="step-desc">
+        GitHub impiegherà circa un minuto a pubblicare il sito. Puoi vedere lo stato tornando su <strong>Settings → Pages</strong>: quando è pronto apparirà un banner verde con l'URL.<br><br>
+        Puoi anche controllare il progresso in <strong>Actions</strong> (tab in alto).
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <div class="step-title">Apri sul telefono</div>
+      <div class="step-desc">
+        Il tuo URL sarà nella forma:
+      </div>
+      <div class="code-block">https://<span class="key">tuo-username</span>.github.io/risiko-simulator/</div>
+      <div class="step-desc">
+        Mandalo a te stesso via WhatsApp o email e aprilo dal telefono. Funziona anche offline dopo il primo caricamento.
+      </div>
+      <div class="tip">✓ Puoi anche salvarlo nella schermata home del telefono come una app: Safari → "Aggiungi alla schermata Home" / Chrome → "Installa app".</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <h2>Aggiornare il simulatore in futuro</h2>
+
+  <div class="step">
+    <div class="step-num">·</div>
+    <div class="step-body">
+      <div class="step-desc">
+        Per caricare una versione aggiornata di <code style="font-family:DM Mono,monospace;font-size:12px;background:var(--bg2);padding:2px 6px;border-radius:4px;">index.html</code>, vai nel repository → clicca sul file → icona matita (modifica) oppure <strong>Add file → Upload files</strong> e sovrascrivi. Il sito si aggiorna automaticamente entro pochi minuti.
+      </div>
+    </div>
+  </div>
+
+  <div class="result-box">
+    <h3>Risultato finale</h3>
+    <p>Un link permanente e pubblico, accessibile da qualsiasi dispositivo senza installazioni. Il simulatore gira interamente nel browser del telefono — nessun server, nessun costo.</p>
+    <div class="url">https://tuo-username.github.io/risiko-simulator/</div>
+  </div>
+
+</div>
+</body>
+</html>

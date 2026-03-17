@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0f0f">
+<title>Risiko — Simulatore Battaglie</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:      #0f0f0f;
+    --bg2:     #1a1a1a;
+    --bg3:     #222;
+    --border:  rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text:    #f0f0f0;
+    --text2:   #888;
+    --text3:   #555;
+    --accent:  #e8c547;
+    --accent2: #c9a82e;
+    --green:   #4ade80;
+    --red:     #f87171;
+    --blue:    #60a5fa;
+    --orange:  #fb923c;
+    --radius:  10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 1.5rem 1rem 4rem;
+    overscroll-behavior: none;
+  }
+
+  .container { max-width: 860px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .logo { display: flex; align-items: center; gap: 12px; }
+
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+
+  .header-sub {
+    font-size: 11px; color: var(--text2);
+    font-family: 'DM Mono', monospace; margin-top: 2px;
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    background: var(--bg3); border: 0.5px solid var(--border2);
+    padding: 4px 10px; border-radius: 20px; color: var(--text2);
+    white-space: nowrap;
+  }
+
+  /* Controls */
+  .controls-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 1.25rem;
+  }
+
+  .ctrl-card {
+    background: var(--bg2); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1rem 1.1rem;
+  }
+
+  .ctrl-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 0.85rem;
+  }
+
+  .ctrl-label { font-size: 11px; color: var(--text2); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 500; }
+
+  .ctrl-value { font-family: 'DM Mono', monospace; font-size: 26px; font-weight: 500; line-height: 1; }
+  .ctrl-value.att { color: var(--orange); }
+  .ctrl-value.dif { color: var(--blue); }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px;
+    background: var(--bg3); border-radius: 2px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); cursor: pointer; border: none;
+  }
+
+  .section-label {
+    font-size: 11px; color: var(--text2); letter-spacing: 0.06em;
+    text-transform: uppercase; font-weight: 500; margin-bottom: 10px;
+  }
+
+  .conf-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+
+  .conf-btn {
+    background: var(--bg2); border: 0.5px solid var(--border);
+    border-radius: 6px; padding: 8px 14px;
+    font-size: 13px; font-family: 'DM Mono', monospace;
+    color: var(--text2); cursor: pointer; transition: all 0.15s;
+    min-height: 40px;
+  }
+  .conf-btn:hover { border-color: var(--border2); color: var(--text); }
+  .conf-btn.active { background: var(--accent); border-color: var(--accent); color: #0f0f0f; font-weight: 600; }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--bg2); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem; display: none;
+  }
+
+  .progress-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px;
+  }
+
+  .progress-label { font-size: 13px; color: var(--text2); }
+  .progress-pct { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent); }
+
+  .progress-track {
+    height: 6px; background: var(--bg3);
+    border-radius: 3px; overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 3px; width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  .progress-steps {
+    font-size: 11px; color: var(--text3);
+    font-family: 'DM Mono', monospace; margin-top: 6px;
+    text-align: right;
+  }
+
+  /* Run button */
+  .run-btn {
+    width: 100%; background: var(--accent); color: #0f0f0f;
+    border: none; border-radius: var(--radius);
+    padding: 14px 24px; font-size: 15px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    margin-bottom: 1.25rem; transition: background 0.15s;
+    min-height: 52px;
+  }
+  .run-btn:hover { background: var(--accent2); }
+  .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Verdict */
+  .verdict {
+    border-radius: var(--radius-lg); padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem; border: 0.5px solid;
+    display: none; animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform: translateY(0); } }
+  .verdict.win  { border-color: rgba(74,222,128,0.3);  background: rgba(74,222,128,0.06); }
+  .verdict.lose { border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.06); }
+  .verdict-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .verdict.win  .verdict-title { color: var(--green); }
+  .verdict.lose .verdict-title { color: var(--red); }
+  .verdict-sub { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* Metrics */
+  .metrics-grid {
+    display: none; grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 10px; margin-bottom: 1.25rem;
+  }
+  .metric {
+    background: var(--bg2); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 0.9rem 1rem;
+  }
+  .metric-label { font-size: 10px; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500; }
+  .metric-val { font-size: 22px; font-weight: 500; font-family: 'DM Mono', monospace; line-height: 1; }
+
+  /* Tabs */
+  .tabs-section { display: none; }
+  .tabs {
+    display: flex; border-bottom: 0.5px solid var(--border);
+    margin-bottom: 1.25rem; overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 10px 14px; font-size: 13px; cursor: pointer;
+    border: none; background: transparent; color: var(--text2);
+    border-bottom: 2px solid transparent; font-family: 'DM Sans', sans-serif;
+    white-space: nowrap; margin-bottom: -0.5px; min-height: 44px;
+    transition: color 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.2s ease; }
+
+  .chart-wrap { position: relative; width: 100%; height: 240px; margin-bottom: 1.25rem; }
+  .chart-note { font-size: 12px; color: var(--text2); margin-bottom: 10px; line-height: 1.5; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 8px 10px;
+    font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text3); border-bottom: 0.5px solid var(--border); font-weight: 500;
+  }
+  td { padding: 10px 10px; border-bottom: 0.5px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr.highlight td { background: rgba(232,197,71,0.06); }
+
+  .bar-row { display: flex; align-items: center; gap: 8px; }
+  .bar-track { height: 6px; background: var(--bg3); border-radius: 3px; flex: 1; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+
+  .tag {
+    display: inline-block; font-family: 'DM Mono', monospace;
+    font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 500;
+  }
+
+  @media (min-width: 600px) {
+    .metrics-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .chart-wrap { height: 260px; }
+    body { padding: 2rem 1.5rem 4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🎲</div>
+      <div>
+        <h1>Risiko — Battaglie</h1>
+        <div class="header-sub">Monte Carlo · 10 000 sim. · offline</div>
+      </div>
+    </div>
+    <div class="badge">v1.1</div>
+  </header>
+
+  <div class="controls-grid">
+    <div class="ctrl-card">
+      <div class="ctrl-header">
+        <span class="ctrl-label">⚔ Attaccante</span>
+        <span class="ctrl-value att" id="att-val">10</span>
+      </div>
+      <input type="range" id="att-slider" min="2" max="40" value="10" step="1">
+    </div>
+    <div class="ctrl-card">
+      <div class="ctrl-header">
+        <span class="ctrl-label">🛡 Difensore</span>
+        <span class="ctrl-value dif" id="dif-val">5</span>
+      </div>
+      <input type="range" id="dif-slider" min="1" max="25" value="5" step="1">
+    </div>
+  </div>
+
+  <div class="section-label">Confidenza desiderata</div>
+  <div class="conf-row" id="conf-btns">
+    <button class="conf-btn" data-v="0.5">50%</button>
+    <button class="conf-btn active" data-v="0.6">60%</button>
+    <button class="conf-btn" data-v="0.7">70%</button>
+    <button class="conf-btn" data-v="0.75">75%</button>
+    <button class="conf-btn" data-v="0.8">80%</button>
+    <button class="conf-btn" data-v="0.9">90%</button>
+  </div>
+
+  <button class="run-btn" id="run-btn">Simula battaglia (10 000 partite)</button>
+
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-header">
+      <span class="progress-label" id="progress-label">Simulazione in corso...</span>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="progress-steps" id="progress-steps">0 / 10 000</div>
+  </div>
+
+  <div class="verdict" id="verdict">
+    <div class="verdict-title" id="verdict-title"></div>
+    <div class="verdict-sub" id="verdict-sub"></div>
+  </div>
+
+  <div class="metrics-grid" id="metrics">
+    <div class="metric">
+      <div class="metric-label">Prob. vittoria</div>
+      <div class="metric-val" id="m-prob" style="color:var(--green)">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Perse att. (media)</div>
+      <div class="metric-val" id="m-att-lost" style="color:var(--orange)">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Perse dif. (media)</div>
+      <div class="metric-val" id="m-dif-lost" style="color:var(--blue)">—</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Att. rimanenti</div>
+      <div class="metric-val" id="m-att-rem" style="color:var(--accent)">—</div>
+    </div>
+  </div>
+
+  <div class="tabs-section" id="tabs-section">
+    <div class="tabs">
+      <button class="tab active" data-tab="dist">Distribuzione</button>
+      <button class="tab" data-tab="troop">Truppe necessarie</button>
+      <button class="tab" data-tab="ratio">Rapporto att/dif</button>
+    </div>
+
+    <div class="tab-content active" id="tab-dist">
+      <p class="chart-note">Frequenza delle truppe perse dall'attaccante su 10 000 simulazioni</p>
+      <div class="chart-wrap"><canvas id="dist-chart"></canvas></div>
+    </div>
+
+    <div class="tab-content" id="tab-troop">
+      <p class="chart-note">Truppe attaccante necessarie per superare ogni soglia di confidenza — difensore: <strong id="dif-label-troop" style="color:var(--blue)"></strong></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Target</th>
+              <th>Truppe</th>
+              <th>Prob. eff.</th>
+              <th style="width:35%">Barra</th>
+            </tr>
+          </thead>
+          <tbody id="troop-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-ratio">
+      <p class="chart-note">Prob. di vittoria al variare del rapporto att/dif — difensore fisso: <strong id="dif-label-ratio" style="color:var(--blue)"></strong></p>
+      <div class="chart-wrap" style="height:270px;"><canvas id="ratio-chart"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SIMS = 10000;
+let confThreshold = 0.6;
+let distChartInst = null, ratioChartInst = null;
+let simRunning = false;
+
+// ── Simulation core ──────────────────────────────────────────────
+function rollDice(n) {
+  const r = [];
+  for (let i = 0; i < n; i++) r.push(Math.floor(Math.random() * 6) + 1);
+  return r.sort((a, b) => b - a);
+}
+
+function simSingleCombat(na, nd) {
+  na = Math.min(na, 3);
+  nd = Math.min(nd, 3);
+  const nm = Math.min(na, nd);
+  const da = rollDice(na), dd = rollDice(nd);
+  let cpA = 0;
+  for (let i = 0; i < nm; i++) if (dd[i] >= da[i]) cpA++;
+  return [cpA, nm - cpA];
+}
+
+function simBattle(att, dif) {
+  const iniAtt = att, iniDif = dif;
+  while (att > 1 && dif > 0) {
+    const diceAtt = att > 3 ? att : att - 1;
+    const [la, ld] = simSingleCombat(diceAtt, dif);
+    att -= la; dif -= ld;
+  }
+  return { winner: att === 1 ? 'difesa' : 'attacco', lostAtt: iniAtt - att, lostDif: iniDif - dif };
+}
+
+// Async simulation with progress updates every CHUNK battles
+function runSimsAsync(att, dif, n, onProgress) {
+  return new Promise(resolve => {
+    const CHUNK = 500;
+    const results = [];
+    let done = 0;
+
+    function step() {
+      const end = Math.min(done + CHUNK, n);
+      for (let i = done; i < end; i++) results.push(simBattle(att, dif));
+      done = end;
+      onProgress(done, n);
+      if (done < n) {
+        setTimeout(step, 0); // yield to browser → UI updates
+      } else {
+        const wins = results.filter(r => r.winner === 'attacco');
+        const probVict = wins.length / n;
+        const avgLostAtt = results.reduce((s, r) => s + r.lostAtt, 0) / n;
+        const avgLostDif = results.reduce((s, r) => s + r.lostDif, 0) / n;
+        const dist = {};
+        results.forEach(r => { dist[r.lostAtt] = (dist[r.lostAtt] || 0) + 1; });
+        resolve({ probVict, avgLostAtt, avgLostDif, dist, att, dif });
+      }
+    }
+    step();
+  });
+}
+
+function runSims(att, dif, n) {
+  const results = [];
+  for (let i = 0; i < n; i++) results.push(simBattle(att, dif));
+  const wins = results.filter(r => r.winner === 'attacco');
+  const probVict = wins.length / n;
+  const avgLostAtt = results.reduce((s, r) => s + r.lostAtt, 0) / n;
+  const avgLostDif = results.reduce((s, r) => s + r.lostDif, 0) / n;
+  const dist = {};
+  results.forEach(r => { dist[r.lostAtt] = (dist[r.lostAtt] || 0) + 1; });
+  return { probVict, avgLostAtt, avgLostDif, dist, att, dif };
+}
+
+// ── Helpers ──────────────────────────────────────────────────────
+function probColor(p) {
+  if (p >= 0.75) return '#4ade80';
+  if (p >= 0.5)  return '#fb923c';
+  return '#f87171';
+}
+
+// ── Update UI ─────────────────────────────────────────────────────
+function updateUI(res) {
+  const { probVict, avgLostAtt, avgLostDif, att, dif, dist } = res;
+
+  document.getElementById('metrics').style.display = 'grid';
+  document.getElementById('tabs-section').style.display = 'block';
+
+  const probPct = (probVict * 100).toFixed(1) + '%';
+  document.getElementById('m-prob').textContent = probPct;
+  document.getElementById('m-prob').style.color = probColor(probVict);
+  document.getElementById('m-att-lost').textContent = avgLostAtt.toFixed(1);
+  document.getElementById('m-dif-lost').textContent = avgLostDif.toFixed(1);
+  document.getElementById('m-att-rem').textContent = (att - avgLostAtt).toFixed(1);
+
+  // Verdict
+  const verdict = document.getElementById('verdict');
+  verdict.style.display = 'block';
+  if (probVict >= confThreshold) {
+    verdict.className = 'verdict win';
+    document.getElementById('verdict-title').textContent = `Attacco favorito — ${probPct} di probabilità di vittoria`;
+    document.getElementById('verdict-sub').textContent = `Con ${att} truppe contro ${dif}, l'attaccante vince perdendo in media ${avgLostAtt.toFixed(1)} unità. Confidenza target ${(confThreshold*100).toFixed(0)}% raggiunta.`;
+  } else {
+    verdict.className = 'verdict lose';
+    document.getElementById('verdict-title').textContent = `Difesa favorita — solo ${probPct} di probabilità di vittoria`;
+    document.getElementById('verdict-sub').textContent = `Con ${att} truppe contro ${dif}, servono più truppe per raggiungere la confidenza del ${(confThreshold*100).toFixed(0)}%. Vedi "Truppe necessarie".`;
+  }
+
+  // Distribution chart
+  const maxLost = Math.max(...Object.keys(dist).map(Number));
+  const labels = [], data = [];
+  for (let i = 0; i <= maxLost; i++) {
+    labels.push(i);
+    data.push(parseFloat(((dist[i] || 0) / SIMS * 100).toFixed(2)));
+  }
+  if (distChartInst) distChartInst.destroy();
+  distChartInst = new Chart(document.getElementById('dist-chart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: '#60a5fa33',
+        borderColor: '#60a5fa',
+        borderWidth: 1,
+        borderRadius: 3,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.y.toFixed(2) + '%' } } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', maxTicksLimit: 15 }, title: { display: true, text: 'Truppe perse (attaccante)', color: '#555', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', callback: v => v + '%' }, title: { display: true, text: 'Frequenza', color: '#555', font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Troop table
+  document.getElementById('dif-label-troop').textContent = dif + ' truppe';
+  const tbody = document.getElementById('troop-body');
+  tbody.innerHTML = '<tr><td colspan="4" style="color:#555;font-size:12px;text-align:center;padding:14px;">Calcolo in corso...</td></tr>';
+
+  setTimeout(() => {
+    const targets = [0.5, 0.6, 0.7, 0.75, 0.8, 0.9];
+    tbody.innerHTML = '';
+    targets.forEach(t => {
+      let found = null;
+      for (let a = 2; a <= 45; a++) {
+        const r = runSims(a, dif, 1500);
+        if (r.probVict >= t) { found = { att: a, prob: r.probVict }; break; }
+      }
+      const tr = document.createElement('tr');
+      const isActive = Math.abs(t - confThreshold) < 0.01;
+      if (isActive) tr.className = 'highlight';
+      const col = probColor(t);
+      const pct = found ? (found.prob * 100).toFixed(1) : null;
+      const barPct = found ? Math.round(found.prob * 100) : 0;
+      tr.innerHTML = `
+        <td>
+          <span class="tag" style="background:${col}22;color:${col};border:0.5px solid ${col}44;">${(t*100).toFixed(0)}%</span>
+          ${isActive ? '<br><span style="font-size:10px;color:var(--accent);font-family:DM Mono,monospace;">← attiva</span>' : ''}
+        </td>
+        <td style="font-family:DM Mono,monospace;font-size:18px;font-weight:500;color:${col};">${found ? found.att : '>45'}</td>
+        <td style="font-family:DM Mono,monospace;color:#888;">${pct !== null ? pct + '%' : '—'}</td>
+        <td>
+          <div class="bar-row">
+            <div class="bar-track"><div class="bar-fill" style="width:${barPct}%;background:${col};"></div></div>
+            <span style="font-size:11px;color:#555;font-family:DM Mono,monospace;min-width:28px;">${barPct}%</span>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }, 10);
+
+  // Ratio chart
+  document.getElementById('dif-label-ratio').textContent = dif + ' truppe';
+  setTimeout(() => {
+    const pts = [];
+    const maxAtt = Math.min(40, dif * 6 + 4);
+    for (let a = 2; a <= maxAtt; a++) {
+      const r = runSims(a, dif, 1000);
+      pts.push({ ratio: parseFloat((a / dif).toFixed(2)), prob: parseFloat((r.probVict * 100).toFixed(1)) });
+    }
+    if (ratioChartInst) ratioChartInst.destroy();
+    ratioChartInst = new Chart(document.getElementById('ratio-chart'), {
+      type: 'line',
+      data: {
+        labels: pts.map(p => p.ratio.toFixed(2)),
+        datasets: [
+          {
+            label: 'Prob. vittoria',
+            data: pts.map(p => p.prob),
+            borderColor: '#e8c547', backgroundColor: 'rgba(232,197,71,0.07)',
+            fill: true, tension: 0.4, pointRadius: 3,
+            pointBackgroundColor: '#e8c547', borderWidth: 2
+          },
+          {
+            label: `Target ${(confThreshold*100).toFixed(0)}%`,
+            data: pts.map(() => confThreshold * 100),
+            borderColor: '#f87171', borderDash: [5, 4],
+            pointRadius: 0, fill: false, borderWidth: 1.5
+          },
+          {
+            label: '50%',
+            data: pts.map(() => 50),
+            borderColor: 'rgba(255,255,255,0.1)', borderDash: [3, 4],
+            pointRadius: 0, fill: false, borderWidth: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', maxTicksLimit: 10 }, title: { display: true, text: 'Rapporto att / dif', color: '#555', font: { size: 11 } } },
+          y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', callback: v => v + '%' } }
+        }
+      }
+    });
+  }, 20);
+}
+
+// ── Progress bar ──────────────────────────────────────────────────
+function setProgress(done, total) {
+  const pct = Math.round(done / total * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-steps').textContent = `${done.toLocaleString('it-IT')} / ${total.toLocaleString('it-IT')}`;
+}
+
+// ── Events ────────────────────────────────────────────────────────
+document.getElementById('att-slider').addEventListener('input', function() {
+  document.getElementById('att-val').textContent = this.value;
+});
+document.getElementById('dif-slider').addEventListener('input', function() {
+  document.getElementById('dif-val').textContent = this.value;
+});
+
+document.getElementById('conf-btns').addEventListener('click', e => {
+  if (!e.target.classList.contains('conf-btn')) return;
+  document.querySelectorAll('.conf-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  confThreshold = parseFloat(e.target.dataset.v);
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+    if (this.dataset.tab === 'ratio' && ratioChartInst) ratioChartInst.resize();
+  });
+});
+
+document.getElementById('run-btn').addEventListener('click', async function() {
+  if (simRunning) return;
+  simRunning = true;
+  this.textContent = 'Simulazione in corso...';
+  this.disabled = true;
+
+  const pw = document.getElementById('progress-wrap');
+  pw.style.display = 'block';
+  setProgress(0, SIMS);
+
+  const att = parseInt(document.getElementById('att-slider').value);
+  const dif = parseInt(document.getElementById('dif-slider').value);
+
+  const res = await runSimsAsync(att, dif, SIMS, (done, total) => {
+    setProgress(done, total);
+  });
+
+  pw.style.display = 'none';
+  updateUI(res);
+
+  this.textContent = 'Simula battaglia (10 000 partite)';
+  this.disabled = false;
+  simRunning = false;
+});
+</script>
+</body>
+</html>
